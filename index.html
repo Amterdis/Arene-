@@ -1586,9 +1586,9 @@ async function play(i){if(G.busy||G.over)return;const gen=G.gen,ti=G.turn,a=G.f[
   sound('sine',1,300);sound('triangle',.9,450);wave(A.point(0),'#6cc8ff',3,.8);hud();popup(A.point(.9),`+${got} énergie`,'#7fd4ff');
   await anim(.9,k=>{A.u.power.value=Math.sin(k*Math.PI);const p=A.point(.5);for(let j=0;j<5;j++){const o=rv(2.2);fire.emit(p.clone().add(o),o.multiplyScalar(-2),j%2?'#6cc8ff':'#d8f2ff',.18,.45)}});
   await wait(.35);if(gen!=G.gen)return;G.turn=1-ti;next();return}
- if(!canUse(a,i))return;G.busy=true;buttons(false);const ev=useMove(a,b,i,G.rnd),m=ev.move;G.turns++;
+ if(!canUse(a,i))return;G.busy=true;buttons(false);const hp0=b.hp,ev=useMove(a,b,i,G.rnd),m=ev.move;G.turns++;/* hp0 must be read before the hit */
  $('#log').textContent=`${CREATURES[a.id].name} utilise ${m.n} !`;
- const hp0=b.hp;let mult=1;
+ let mult=1;
  if(G.reflex=='1'&&!m.heal&&!ev.miss){const solo=G.mode!='2',boost=solo&&ti==0;
   let r;if(G.net&&G.side==ti){$('#log').textContent='L’adversaire tente d’esquiver…';r=(await netRecv('rx')).r;r=r===1||r===2?r:0}else r=await reflex(boost?'PUISSANCE !':solo||G.net?'ESQUIVE !':`Joueur ${2-ti} : ESQUIVE !`,boost?'#ffb020':'#40d8ff');if(gen!=G.gen)return;if(G.net&&G.side!=ti)netSend({t:'rx',r});
   if(r){mult=boost?[1,1.12,1.25][r]:[1,.8,.6][r];const who=boost?a:b;if(r==2)who.perfect=(who.perfect||0)+1;ev.dmg=Math.round(ev.dmg*mult);b.hp=Math.max(0,hp0-ev.dmg);
